@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zako Beauty Bar — запись онлайн</title>
+<style>
+*{box-sizing:border-box;font-family:Arial,sans-serif}
+body{margin:0;background:#fff8f3;color:#2b1414}
+.wrap{max-width:520px;margin:0 auto;padding:24px 18px 90px}
+h1{font-size:42px;margin:30px 0 6px;color:#5a0f1b;text-align:center}
+.sub{text-align:center;color:#777;line-height:1.5}
+.btn{display:block;width:100%;padding:17px;border:0;border-radius:14px;background:#5a0f1b;color:#fff;font-size:18px;cursor:pointer;margin-top:14px}
+.btn2{background:#fff;color:#5a0f1b;border:1px solid #e5c9a8}
+.card{background:#fff;border:1px solid #f0ddd0;border-radius:16px;padding:16px;margin:12px 0}
+.row{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.price{font-weight:bold;color:#5a0f1b;white-space:nowrap}
+.small{color:#888;font-size:14px;margin-top:4px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:6px 0}
+.chip{flex:0 0 auto;padding:10px 14px;border-radius:999px;border:1px solid #ddd;background:#fff;cursor:pointer}
+.chip.on{background:#5a0f1b;color:#fff;border-color:#5a0f1b}
+.day{min-width:64px;text-align:center;line-height:1.25}
+.day b{font-size:20px}
+.weekend{color:#c0392b}
+.chip.on .weekend{color:#ffd9a8}
+.times{display:flex;flex-wrap:wrap;gap:8px}
+input{width:100%;padding:15px;border:1px solid #ddd;border-radius:12px;font-size:16px;margin:8px 0}
+.back{color:#5a0f1b;cursor:pointer;margin-bottom:10px;display:inline-block}
+.hidden{display:none}
+h2{font-size:28px;margin:8px 0 14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- ЭКРАН 1 -->
+<div id="s1">
+  <h1>Zako Beauty Bar</h1>
+  <div class="sub">Караганда<br>Язева, 11 · с 06:00 до 02:00<br>Затаевича, 77/3 · с 10:00 до 19:00</div>
+  <button class="btn" onclick="go(2)">Записаться онлайн</button>
+  <a href="https://wa.me/77074516624" style="text-decoration:none"><button class="btn btn2">Написать в WhatsApp</button></a>
+</div>
+
+<!-- ЭКРАН 2: АДРЕС -->
+<div id="s2" class="hidden">
+  <span class="back" onclick="go(1)">← Назад</span>
+  <h2>Выберите адрес</h2>
+  <div class="card" onclick="pickBranch('Язева, 11')"><b>Язева, 11</b><div class="small">с 06:00 до 02:00</div></div>
+  <div class="card" onclick="pickBranch('Затаевича, 77/3')"><b>Затаевича, 77/3</b><div class="small">с 10:00 до 19:00</div></div>
+</div>
+
+<!-- ЭКРАН 3: УСЛУГИ -->
+<div id="s3" class="hidden">
+  <span class="back" onclick="go(2)">← Назад</span>
+  <h2>Выберите услугу</h2>
+  <div id="services"></div>
+  <div class="small">Цены предварительные, точную цену уточнит администратор.</div>
+</div>
+
+<!-- ЭКРАН 4: ДАТА И ВРЕМЯ -->
+<div id="s4" class="hidden">
+  <span class="back" onclick="go(3)">← Назад</span>
+  <h2>Дата и время</h2>
+  <div class="small" id="picked"></div>
+
+  <div class="chips" id="dayFilter">
+    <button class="chip on" onclick="setDayFilter('all',this)">Все дни</button>
+    <button class="chip" onclick="setDayFilter('weekend',this)">Выходные</button>
+    <button class="chip" onclick="setDayFilter('weekday',this)">Будни</button>
+  </div>
+
+  <div class="chips" id="days"></div>
+
+  <div class="chips" id="timeFilter">
+    <button class="chip on" onclick="setTimeFilter('all',this)">Любое время</button>
+    <button class="chip" onclick="setTimeFilter('morning',this)">Утро</button>
+    <button class="chip" onclick="setTimeFilter('day',this)">День</button>
+    <button class="chip" onclick="setTimeFilter('evening',this)">Вечер</button>
+    <button class="chip" onclick="setTimeFilter('night',this)">Ночь</button>
+  </div>
+
+  <div class="times" id="times"></div>
+  <button class="btn" onclick="go(5)">Далее</button>
+</div>
+
+<!-- ЭКРАН 5: ДАННЫЕ -->
+<div id="s5" class="hidden">
+  <span class="back" onclick="go(4)">← Назад</span>
+  <h2>Ваши данные</h2>
+  <div class="small" id="summary"></div>
+  <input id="name" placeholder="Имя">
+  <input id="phone" placeholder="Телефон" type="tel">
+  <button class="btn" onclick="send()">Записаться</button>
+</div>
+
+</div>
+<script>
+// ====== ЦЕНЫ МЕНЯТЬ ЗДЕСЬ ======
+const SERVICES = [
+  ["Макияж", [
+    ["Дневной макияж", 8000, "1 ч"],
+    ["Вечерний макияж", 10000, "1 ч"],
+    ["Свадебный макияж", 15000, "1,5 ч"]
+  ]],
+  ["Волосы", [
+    ["Стрижка", 5000, "1 ч"],
+    ["Укладка", 6000, "1 ч"],
+    ["Вечерняя причёска", 10000, "1,5 ч"]
+  ]],
+  ["Ногти", [
+    ["Классический маникюр", 4000, "1 ч"],
+    ["Гель с покрытием", 7500, "1,5 ч"],
+    ["Наращивание", 9000, "2 ч"],
+    ["Снятие", 2000, "30 мин"]
+  ]],
+  ["Ресницы и брови", [
+    ["LED ресницы", 9000, "1,5 ч"],
+    ["Коррекция бровей", 3000, "30 мин"],
+    ["Окрашивание бровей", 4000, "40 мин"]
+  ]],
+  ["Перманент", [
+    ["Перманент бровей", 25000, "2 ч"],
+    ["Перманент губ", 25000, "2 ч"]
+  ]]
+];
+const WHATSAPP = "77074516624";
+// ================================
+
+let branch="", service="", price=0, dateText="", timeText="";
+let dayFilter="all", timeFilter="all", selectedDate=null;
+
+function go(n){
+  for(let i=1;i<=5;i++) document.getElementById("s"+i).classList.toggle("hidden", i!==n);
+  if(n===4) renderDays();
+  if(n===5) document.getElementById("summary").textContent =
+    service+" — "+price.toLocaleString("ru-RU")+" ₸, "+dateText+" в "+timeText+". "+branch;
+  window.scrollTo(0,0);
+}
+function pickBranch(b){ branch=b; go(3); }
+
+// услуги
+const box=document.getElementById("services");
+SERVICES.forEach(([cat,items])=>{
+  box.innerHTML += "<h3>"+cat+"</h3>";
+  items.forEach(([name,p,dur])=>{
+    box.innerHTML += `<div class="card" onclick="pickService('${name}',${p})">
+      <div class="row"><b>${name}</b><span class="price">${p.toLocaleString("ru-RU")} ₸</span></div>
+      <div class="small">${dur}</div></div>`;
+  });
+});
+function pickService(n,p){ service=n; price=p; go(4); }
+
+// даты: сегодня + 30 дней, декабрь сам перейдёт в январь
+function renderDays(){
+  document.getElementById("picked").textContent = service+" — "+price.toLocaleString("ru-RU")+" ₸ · "+branch;
+  const days=document.getElementById("days"); days.innerHTML="";
+  const wd=["вс","пн","вт","ср","чт","пт","сб"];
+  const mon=["янв.","фев.","мар.","апр.","мая","июн.","июл.","авг.","сен.","окт.","ноя.","дек."];
+  let first=true;
+  for(let i=0;i<31;i++){
+    const d=new Date(); d.setDate(d.getDate()+i);
+    const weekend = d.getDay()===0 || d.getDay()===6;
+    if(dayFilter==="weekend" && !weekend) continue;
+    if(dayFilter==="weekday" && weekend) continue;
+    const label = wd[d.getDay()]+" "+d.getDate()+"."+(d.getMonth()+1);
+    const b=document.createElement("button");
+    b.className="chip day"+(first?" on":"");
+    b.innerHTML=`<b>${d.getDate()}</b> <span class="${weekend?"weekend":""}">${wd[d.getDay()].toUpperCase()}</span><br><span class="small">${mon[d.getMonth()]}</span>`;
+    b.onclick=()=>{ document.querySelectorAll("#days .chip").forEach(c=>c.classList.remove("on"));
+      b.classList.add("on"); selectedDate=d; dateText=label; renderTimes(); };
+    days.appendChild(b);
+    if(first){ selectedDate=d; dateText=label; first=false; }
+  }
+  renderTimes();
+}
+function setDayFilter(f,el){
+  dayFilter=f;
+  document.querySelectorAll("#dayFilter .chip").forEach(c=>c.classList.remove("on"));
+  el.classList.add("on"); renderDays();
+}
+function setTimeFilter(f,el){
+  timeFilter=f;
+  document.querySelectorAll("#timeFilter .chip").forEach(c=>c.classList.remove("on"));
+  el.classList.add("on"); renderTimes();
+}
+function renderTimes(){
+  const t=document.getElementById("times"); t.innerHTML="";
+  // Язева работает до 02:00, поэтому есть ночь. Затаевича до 19:00.
+  let hours = branch.startsWith("Язева")
+    ? [6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,0,1]
+    : [10,11,12,13,14,15,16,17,18];
+  hours = hours.filter(h=>{
+    if(timeFilter==="morning") return h>=6 && h<12;
+    if(timeFilter==="day") return h>=12 && h<17;
+    if(timeFilter==="evening") return h>=17 && h<22;
+    if(timeFilter==="night") return h>=22 || h<6;
+    return true;
+  });
+  if(!hours.length){ t.innerHTML='<div class="small">На этом адресе такого времени нет. Выберите другой адрес или время.</div>'; return; }
+  hours.forEach((h,i)=>{
+    const label=String(h).padStart(2,"0")+":00";
+    const b=document.createElement("button");
+    b.className="chip"+(i===0?" on":""); b.textContent=label;
+    b.onclick=()=>{ document.querySelectorAll("#times .chip").forEach(c=>c.classList.remove("on"));
+      b.classList.add("on"); timeText=label; };
+    t.appendChild(b);
+    if(i===0) timeText=label;
+  });
+}
+function send(){
+  const name=document.getElementById("name").value.trim();
+  const phone=document.getElementById("phone").value.trim();
+  if(!name || !phone){ alert("Напишите имя и телефон"); return; }
+  const text=`Здравствуйте! Хочу записаться.%0AУслуга: ${service} (${price} ₸)%0AАдрес: ${branch}%0AДата: ${dateText} в ${timeText}%0AИмя: ${name}%0AТелефон: ${phone}`;
+  location.href="https://wa.me/"+WHATSAPP+"?text="+text;
+}
+</script>
+</body>
+</html>
