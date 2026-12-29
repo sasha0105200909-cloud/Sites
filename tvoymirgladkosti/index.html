@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Твой мир гладкости</title>
+<style>
+*{box-sizing:border-box;margin:0;font-family:Arial,sans-serif}
+body{background:#fff7fa;color:#222;max-width:480px;margin:0 auto;padding:14px}
+.photo{width:100%;height:220px;object-fit:cover;border-radius:18px;background:#f6d7e1}
+h1{font-size:25px;text-align:center;margin:14px 0 14px}
+.big{display:block;width:100%;padding:16px;border:0;border-radius:16px;font-size:16px;margin-bottom:10px;text-align:center;text-decoration:none;cursor:pointer}
+.pink{background:#e75480;color:#fff}
+.green{background:#25d366;color:#fff}
+.info{background:#fff;border:1px solid #f6d7e1;color:#444;line-height:1.5}
+#booking{display:none}
+.tabs{display:flex;gap:6px;margin:6px 0 10px}
+.tabs button{flex:1;padding:9px 0;border:1px solid #f3b8cd;background:#fff;border-radius:20px;font-size:14px}
+.tabs button.on{background:#e75480;color:#fff;border-color:#e75480}
+.row{display:flex;align-items:center;background:#fff;border:1px solid #f6d7e1;border-radius:12px;padding:9px 12px;margin-bottom:6px;font-size:14px}
+.row label{flex:1}
+.row b{white-space:nowrap;margin-left:10px}
+.row input{width:18px;height:18px;margin-right:10px;accent-color:#e75480}
+.hint{color:#e75480;font-size:13px;min-height:18px}
+.total{font-size:15px;margin:6px 0}
+h2{font-size:17px;margin:16px 0 8px}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;font-size:12px;color:#999;margin-bottom:4px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal button,.times button{padding:9px 0;border:1px solid #f3b8cd;background:#fff;border-radius:10px;font-size:14px}
+.cal button.on,.times button.on{background:#e75480;color:#fff}
+.cal button:disabled{opacity:.3}
+.times{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+input[type=text],input[type=tel]{width:100%;padding:12px;border:1px solid #f3b8cd;border-radius:12px;margin-bottom:8px;font-size:15px}
+#popup{display:none;position:fixed;top:14px;left:14px;right:14px;max-width:452px;margin:0 auto;background:#fff;border:2px solid #e75480;border-radius:18px;padding:18px;box-shadow:0 8px 30px rgba(0,0,0,.18);z-index:10;line-height:1.55}
+#popup h3{font-size:20px;margin-bottom:6px}
+#popup button{position:absolute;top:8px;right:12px;border:0;background:none;font-size:20px;cursor:pointer}
+</style>
+</head>
+<body>
+
+<div id="popup">
+  <button onclick="document.getElementById('popup').style.display='none'">×</button>
+  <h3>Вы записаны!</h3>
+  <div id="popupText"></div>
+</div>
+
+<div id="home">
+  <img class="photo" src="photo.jpg" alt="">
+  <h1>Твой мир гладкости</h1>
+  <button class="big pink" onclick="openBooking()">Записаться онлайн</button>
+  <a class="big green" href="https://wa.me/77768410475" target="_blank">Написать в WhatsApp</a>
+  <div class="big info">Караганда, проспект Бухар-жырау, 74а<br>Ежедневно 8:00–21:00</div>
+</div>
+
+<div id="booking">
+  <h1>Запись онлайн</h1>
+  <div class="tabs">
+    <button class="on" onclick="tab(0,this)">Воск</button>
+    <button onclick="tab(1,this)">Шугаринг</button>
+    <button onclick="tab(2,this)">Ламинирование</button>
+  </div>
+  <div id="list"></div>
+  <div class="hint" id="hint"></div>
+  <div class="total" id="total">Выберите до 3 услуг</div>
+
+  <h2>День</h2>
+  <div class="week"><span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Вс</span></div>
+  <div class="cal" id="cal"></div>
+
+  <h2>Время</h2>
+  <div class="times" id="times"></div>
+
+  <h2>Ваши данные</h2>
+  <input type="text" id="name" placeholder="Имя">
+  <input type="tel" id="phone" placeholder="Телефон">
+  <div class="hint" id="err"></div>
+  <button class="big pink" onclick="send()">Подтвердить запись</button>
+</div>
+
+<script>
+const WHATSAPP = "77768410475";
+
+const DATA = [
+[["Усики/брови/нос",1000],["Бакенбарды",1300],["Усики + подбородок",1500],
+["Подмышки",2000],["Ручки по локоть",3000],["Ручки полностью",4000],
+["Бикини тотальное",6000],["Ножки по колено",4000],["Ножки полностью",5500]],
+[["Усики",1000],["Подмышки",2000],["Бикини тотальное",5500],
+["Руки по локоть",3000],["Ножки по колено",3500],["Руки полностью",3000],
+["Ноги полностью",5500],["Ягодицы/поясница",1800]],
+[["Ламинирование бровей",7000],["Ламинирование ресниц",7000],
+["Архитектура бровей",3000]]
+];
+
+let picked = [], day = "", time = "";
+
+function openBooking(){
+  document.getElementById("home").style.display = "none";
+  document.getElementById("booking").style.display = "block";
+  window.scrollTo(0,0);
+}
+
+function tab(i, btn){
+  document.querySelectorAll(".tabs button").forEach(b=>b.classList.remove("on"));
+  btn.classList.add("on");
+  document.getElementById("list").innerHTML = DATA[i].map(s=>{
+    const key = s[0]+"|"+s[1];
+    const ch = picked.includes(key) ? "checked" : "";
+    return `<div class="row"><input type="checkbox" ${ch} onchange="pick(this,'${key}')">
+      <label>${s[0]}</label><b>${s[1].toLocaleString()} ₸</b></div>`;
+  }).join("");
+}
+
+function pick(box, key){
+  const hint = document.getElementById("hint");
+  if(box.checked){
+    if(picked.length >= 3){
+      box.checked = false;
+      hint.textContent = "Можно выбрать до 3 услуг";
+      return;
+    }
+    picked.push(key);
+  } else picked = picked.filter(p=>p!==key);
+  hint.textContent = "";
+  const sum = picked.reduce((a,p)=>a + +p.split("|")[1], 0);
+  document.getElementById("total").textContent = picked.length
+    ? "Выбрано: " + picked.map(p=>p.split("|")[0]).join(" + ") + " = " + sum.toLocaleString() + " ₸"
+    : "Выберите до 3 услуг";
+}
+
+(function(){
+  const cal = document.getElementById("cal");
+  const now = new Date(); now.setHours(0,0,0,0);
+  const monday = new Date(now);
+  monday.setDate(now.getDate() - ((now.getDay()+6) % 7));
+  for(let i=0;i<28;i++){
+    const d = new Date(monday); d.setDate(monday.getDate()+i);
+    const b = document.createElement("button");
+    b.textContent = d.getDate();
+    if(d < now) b.disabled = true;
+    b.onclick = ()=>{
+      cal.querySelectorAll("button").forEach(x=>x.classList.remove("on"));
+      b.classList.add("on");
+      day = d.toLocaleDateString("ru-RU",{day:"numeric",month:"long",weekday:"short"});
+    };
+    cal.appendChild(b);
+  }
+})();
+
+(function(){
+  const t = document.getElementById("times");
+  for(let h=8; h<=21; h++){
+    const b = document.createElement("button");
+    b.textContent = h + ":00";
+    b.onclick = ()=>{
+      t.querySelectorAll("button").forEach(x=>x.classList.remove("on"));
+      b.classList.add("on");
+      time = b.textContent;
+    };
+    t.appendChild(b);
+  }
+})();
+
+function send(){
+  const name = document.getElementById("name").value.trim();
+  const phone = document.getElementById("phone").value.trim();
+  const err = document.getElementById("err");
+  if(!picked.length) return err.textContent = "Выберите услугу";
+  if(!day) return err.textContent = "Выберите день";
+  if(!time) return err.textContent = "Выберите время";
+  if(!name || !phone) return err.textContent = "Введите имя и телефон";
+  err.textContent = "";
+  const services = picked.map(p=>p.split("|")[0]).join(", ");
+  const sum = picked.reduce((a,p)=>a + +p.split("|")[1], 0);
+  document.getElementById("popupText").innerHTML =
+    name + ", ждём вас " + day + " в " + time + ".<br>" +
+    services + "<br>Сумма: " + sum.toLocaleString() + " ₸<br>" +
+    "Караганда, проспект Бухар-жырау, 74а";
+  document.getElementById("popup").style.display = "block";
+  window.scrollTo(0,0);
+  const text = "Здравствуйте! Хочу записаться.\nУслуги: " + services +
+    "\nСумма: " + sum.toLocaleString() + " ₸\nДень: " + day + ", время: " + time +
+    "\nИмя: " + name + ", телефон: " + phone;
+  window.open("https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(text), "_blank");
+}
+
+tab(0, document.querySelector(".tabs button"));
+</script>
+</body>
+</html>
