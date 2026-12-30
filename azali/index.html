@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AZALI SALON — онлайн-запись</title>
+<style>
+*{box-sizing:border-box;margin:0;font-family:Arial,sans-serif}
+body{background:radial-gradient(600px 400px at 50% -50px,rgba(212,175,55,.35),transparent 60%),linear-gradient(160deg,#24131d,#171017 55%,#0f0c10);color:#f5efe6;min-height:100vh}
+.wrap{max-width:520px;margin:0 auto;padding:28px 18px 40px}
+h1{font-size:clamp(30px,9vw,44px);letter-spacing:3px;text-align:center;white-space:nowrap;color:#e8c877;font-family:Georgia,serif}
+.sub{text-align:center;color:#bbb;margin:8px 0 28px}
+.btn{display:block;width:100%;padding:17px;border:0;border-radius:14px;font-size:18px;font-weight:700;cursor:pointer;text-align:center;text-decoration:none;margin:12px 0}
+.gold{background:#d4af37;color:#111}.wa{background:#1f2a22;color:#7ee2a0;border:1px solid #2e7d4f}
+.addr{text-align:center;color:#ccc;line-height:1.6;margin:18px 0}
+.step{display:none}.step.on{display:block}
+h2{margin:22px 0 14px;font-size:22px}
+.cat{width:100%;text-align:left;background:#1c1c1c;color:#f5efe6;border:1px solid #333;padding:15px;border-radius:12px;font-size:17px;margin:8px 0;cursor:pointer}
+.items{display:none}.items.on{display:block}
+.svc{display:flex;justify-content:space-between;gap:12px;background:#181818;border:1px solid #2c2c2c;padding:13px;border-radius:10px;margin:6px 0;cursor:pointer}
+.svc.sel{border-color:#d4af37;background:#2a2413}
+.price{color:#d4af37;white-space:nowrap}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.chip{padding:13px 6px;background:#1c1c1c;color:#eee;border:1px solid #333;border-radius:11px;cursor:pointer;font-size:15px}
+.chip.sel{background:#d4af37;color:#111;font-weight:700}
+.chip:disabled{opacity:.3;text-decoration:line-through}
+input{width:100%;padding:15px;margin:8px 0;border-radius:11px;border:1px solid #333;background:#1c1c1c;color:#fff;font-size:17px}
+.total{text-align:center;font-size:18px;margin:16px 0;color:#d4af37}
+.back{background:none;border:0;color:#aaa;font-size:16px;cursor:pointer;padding:8px 0}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);align-items:center;justify-content:center;padding:20px}
+.modal.on{display:flex}.box{background:#1c1c1c;border:1px solid #d4af37;border-radius:18px;padding:28px;max-width:420px;width:100%;text-align:center;line-height:1.6}
+#dates{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 10px}
+#dates .chip{min-width:76px;padding:14px 6px;border-radius:16px;display:flex;flex-direction:column;align-items:center;gap:2px}
+#dates .dw{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#cbb }
+#dates{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 10px}
+#dates .chip{min-width:76px;padding:14px 6px;border-radius:16px;display:flex;flex-direction:column;align-items:center;gap:2px}
+#dates .dw{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#cbb894}
+#dates .num{font-size:26px;font-weight:800;line-height:1.1}
+#dates .mon{font-size:12px;color:#cbb894}
+#dates .chip.sel .dw,#dates .chip.sel .mon{color:#241a08}
+</style></head><body><div class="wrap">
+<div id="home">
+<h1>AZALI SALON</h1><div class="sub">время для преображения и отдыха</div>
+<button class="btn gold" onclick="go(1)">Записаться онлайн</button>
+<div class="addr">Майкудук, ул. Карла Маркса, 5<br>Ежедневно 8:00–19:00</div>
+<a class="btn wa" href="https://wa.me/77770062739" target="_blank">Личные вопросы в WhatsApp</a>
+</div>
+
+<div class="step" id="s1"><button class="back" onclick="home()">← Назад</button><h2>1. Выберите услугу (можно 2)</h2><div id="cats"></div><div class="total" id="total"></div><button class="btn gold" onclick="go(2)">Далее: дата</button></div>
+<div class="step" id="s2"><button class="back" onclick="go(1)">← Назад</button><h2>Выберите день</h2><div class="grid" id="dates"></div><button class="btn gold" onclick="go(3)">Далее: время</button></div>
+<div class="step" id="s3"><button class="back" onclick="go(2)">← Назад</button><h2>3. Свободное время</h2><div class="grid" id="times"></div><button class="btn gold" onclick="go(4)">Далее</button></div>
+<div class="step" id="s4"><button class="back" onclick="go(3)">← Назад</button><h2>4. Ваши данные</h2><div id="summary" class="addr"></div>
+<input id="name" placeholder="Ваше имя"><input id="phone" placeholder="Номер телефона" type="tel">
+<button class="btn gold" onclick="book()">Записаться</button></div>
+</div>
+
+<div class="modal" id="modal"><div class="box"><h2>Вы записаны ✓</h2><p id="done"></p>
+<button class="btn gold" onclick="location.reload()">Готово</button></div></div>
+
+<script>
+const DATA={
+"Стрижки":[["Женская стрижка",4000,"от "],["Каре",6000],["Каскад / лесенка",6000,"6000–8000 ₸"],["Чёлка",2000],["Кончики",3000],["Мужская стрижка",3500,"от "],["Детская стрижка",3000],["Мойка + сушка",3000,"3000–5000 ₸"]],
+"Окрашивание":[["Корни",8000,"8000–10000 ₸"],["В один тон",10000,"от "],["Тонировка волос",12000,"от "],["Сложное окрашивание",20000,"20000–70000 ₸"],["Выход из чёрного (смывка)",25000,"от "],["Осветление маслом",30000,"от "]],
+"Лечение волос":[["Кератин / ботокс до плеч",15000],["Кератин / ботокс до лопаток",20000],["Кератин / ботокс до талии",30000],["Кератин / ботокс до пояса",40000],["Холодное восстановление, плечи",13000],["Холодное восстановление, лопатки",16000],["Холодное восстановление, талия",23000],["Полировка волос до плеч",4000],["Полировка волос до лопаток",5000],["Полировка волос до талии",8000],["Полировка волос до пояса",10000],["Наращивание волос, 100 грамм",30000]],
+"Маникюр":[["Маникюр с покрытием",7000],["Классический маникюр",4000],["Наращивание ногтей",10000],["Снятие",2000],["Дизайн ногтей",1000]],
+"Ресницы и брови":[["Наращивание ресниц, классика",7000],["Наращивание ресниц 2Д",8000],["Наращивание ресниц 3Д",9000],["Наращивание ресниц 4Д",10000],["Наращивание ресниц 5Д",12000],["Коррекция бровей",3000],["Коррекция бровей + окрашивание",5000],["Ламинирование бровей",8000],["Ламинирование ресниц",8000]],
+"Макияж и причёска":[["Дневной макияж",7000],["Вечерний макияж",8000],["Свадебный макияж",10000],["Полный образ в 4 руки",15000,"15000–17000 ₸"],["Свадебный образ",20000],["Укладка",5000,"от "],["Причёска",6000,"от "],["Локоны",6000,"от "]],
+"Алтынай, топ-мастер":[["Дневной макияж",10000],["Вечерний макияж",10000],["Свадебный макияж",20000],["Полный образ",20000],["Свадебный образ",30000]]};
+let sel=[],date="",time="";
+const cats=document.getElementById('cats');
+for(const [cat,items] of Object.entries(DATA)){
+ const b=document.createElement('button');b.className='cat';b.textContent=cat+' ▾';
+ const d=document.createElement('div');d.className='items';
+ b.onclick=()=>d.classList.toggle('on');cats.append(b,d);
+ items.forEach(([n,p,label])=>{
+  const el=document.createElement('div');el.className='svc';
+  el.innerHTML=`<span>${n}</span><span class="price">${label&&label.includes('₸')?label:(label||'')+p.toLocaleString('ru-RU')+' ₸'}</span>`;
+  el.onclick=()=>{const i=sel.findIndex(x=>x.n===n&&x.cat===cat);
+   if(i>=0){sel.splice(i,1);el.classList.remove('sel')}
+   else{if(sel.length>=2){return}sel.push({n,p,cat});el.classList.add('sel')}
+   upd()};
+  d.append(el);
+ });
+}
+function upd(){const t=sel.reduce((a,x)=>a+x.p,0);
+ document.getElementById('total').textContent=sel.length?sel.map(x=>x.n).join(' + ')+' · от '+t.toLocaleString('ru-RU')+' ₸':''}
+const days=['вс','пн','вт','ср','чт','пт','сб'];
+for(let i=0;i<7;i++){const d=new Date();d.setDate(d.getDate()+i);
+ const months=['янв','фев','мар','апр','май','июн','июл','авг','сен','окт','ноя','дек'];
+ const label=d.getDate()+' '+months[d.getMonth()];
+ const b=document.createElement('button');b.className='chip';
+ b.innerHTML='<span class="dw">'+(i===0?'Сегодня':days[d.getDay()])+'</span><span class="num">'+d.getDate()+'</span><span class="mon">'+months[d.getMonth()]+'</span>';
+ b.onclick=()=>{date=label;document.querySelectorAll('#dates .chip').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');go(3)};
+ document.getElementById('dates').append(b)}
+for(let h=8;h<20;h++){const t=String(h).padStart(2,'0')+':00';
+ const b=document.createElement('button');b.className='chip';b.textContent=t;
+ if([10,13,16].includes(h))b.disabled=true;
+ b.onclick=()=>{time=t;document.querySelectorAll('#times .chip').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');go(4)};
+ document.getElementById('times').append(b)}
+function home(){document.querySelectorAll('.step').forEach(x=>x.classList.remove('on'));document.getElementById('home').style.display='block'}
+function go(n){
+ if(n===2&&!sel.length)return 
+ if(n===3&&!date)return 
+ if(n===4&&!time)return 
+ document.getElementById('home').style.display='none';
+ document.querySelectorAll('.step').forEach(x=>x.classList.remove('on'));
+ document.getElementById('s'+n).classList.add('on');window.scrollTo(0,0);
+ if(n===4)document.getElementById('summary').innerHTML=sel.map(x=>x.n).join(' + ')+'<br>'+date+' в '+time;
+}
+function book(){
+ const name=document.getElementById('name').value.trim(),phone=document.getElementById('phone').value.trim();
+ if(!name||!phone)return 
+ const total=sel.reduce((a,x)=>a+x.p,0);
+ document.getElementById('done').innerHTML=`${name}, ждём вас ${date} в ${time}<br>${sel.map(x=>x.n).join(' + ')}<br>от ${total.toLocaleString('ru-RU')} ₸<br>Майкудук, ул. Карла Маркса, 5<br><br>Ваша запись отправлена администратору`;
+ document.getElementById('modal').classList.add('on');
+}
+</script></body></html>
